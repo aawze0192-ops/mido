@@ -1,0 +1,21 @@
+name: Build plugins
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: |
+          for f in Plugins-26.4-source*.zip; do unzip -qo "$f"; done
+      - run: mvn -B -f Plugins-26.4/MagicStones/pom.xml package
+      - run: mvn -B -f Plugins-26.4/Waystones/pom.xml package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugins-jar
+          path: |
+            Plugins-26.4/MagicStones/target/MagicStones.jar
+            Plugins-26.4/Waystones/target/Waystones.jar
